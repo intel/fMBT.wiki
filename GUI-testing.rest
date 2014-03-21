@@ -1,6 +1,3 @@
-GUI testing
-===========
-
 fMBT provides utilities for GUI testing:
 
 * Python libraries that implement similar `GUI test interface`_ for multiple platforms
