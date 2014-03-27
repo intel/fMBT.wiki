@@ -94,7 +94,7 @@ Sending touch screen or mouse input
 * platforms that support both touch and mouse events will get a touch
   event by default. When called with optional argument button=X, a
   mouse event with button X is sent. If button=0, then only mouse move
-  is sent, resulting in hoovering over given location.
+  is sent, resulting in hovering over given location.
 
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 |                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
@@ -222,7 +222,7 @@ Example:
 
  import fmbtvnc
  d = fmbtvnc.Screen("IP-ADDRESS-OF-VNC-SERVER")
- d.tap((0.5, 0.5), button=0) # hoover mouse on the middle of the screen
+ d.tap((0.5, 0.5), button=0) # hover mouse on the middle of the screen
 
 fmbtwindows
 -----------
