@@ -83,8 +83,8 @@ Verifying screen contents
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 
 
-Sending touch screen or mouse input
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Sending touch or mouse input
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * tap<what> sends touch down and touch up (or mouse button down, mouse
   button up) on given location. The location can be given in
