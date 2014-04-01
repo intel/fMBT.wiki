@@ -70,8 +70,21 @@ Verifying screen contents
 * ``verifyBitmap`` and ``verifyOcrText`` return True if a bitmap or a
   text is recognized from latest screenshot.
 
-* ``verifyText`` returns True if a UI element with a text is found
+* ``screenshot().findItemsByBitmap`` and ``screenshot().findItemsByOcr``
+  return full list of items matching a bitmap or a text.
+  Full documentation on OIR and OCR
+  parameters can be found with ``help(obj.oirEngine())`` and
+  ``help(obj.ocrEngine())``.
+
+* ``verifyText`` returns True if a UI element with given text is found
   from latest UI element information.
+
+* ``view().findItemsByClass``, ``view().findItemsById``,
+  ``view().findItemsByText`` return full list of UI elements matching
+  given criteria.
+
+* Items found with ``findItemsBy...`` can be acted upon with
+  ``tapItem`` and ``swipeItem``.
 
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 |                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
@@ -81,13 +94,20 @@ Verifying screen contents
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 | verifyText        | Y           |              |             |             |             |
 +-------------------+-------------+--------------+-------------+-------------+-------------+
-
+| screenshot        | Y           | Y            | Y           | Y           | Y           |
++-------------------+-------------+--------------+-------------+-------------+-------------+
+| view              | Y           |              |             |             |             |
++-------------------+-------------+--------------+-------------+-------------+-------------+
+| ocrEngine         | Y           | Y            | Y           | Y           | Y           |
++-------------------+-------------+--------------+-------------+-------------+-------------+
+| oirEngine         | Y           | Y            | Y           | Y           | Y           |
++-------------------+-------------+--------------+-------------+-------------+-------------+
 
 Sending touch or mouse input
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * tap<what> sends touch down and touch up (or mouse button down, mouse
-  button up) on given location. The location can be given in
+  button up) events on given location. The location can be given as absolute
   coordinates or unity coordinates, or it can be based on a bitmap,
   text recognized by OCR, or a text from UI elements.
 
@@ -123,8 +143,12 @@ Sending keyboard input
 
 * ``type`` types given text.
 
+* ``keyNames`` returns list of key names supported by pressKey.
+
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 |                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+--------------+-------------+-------------+-------------+
+| keyNames          | Y           |              | Y           |             |             |
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 | pressKey          | Y           | Y            | Y           | Y           | Y           |
 +-------------------+-------------+--------------+-------------+-------------+-------------+
@@ -135,10 +159,13 @@ Sending keyboard input
 Executing commands remotely
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* ``shellSOE`` executes given shell command and returns triplet: (Status,
+* ``shellSOE`` executes shell command and returns triplet: (Status,
   Output, Error), that is
+
   1) child process exit status
+
   2) what was printed to standard output
+
   3) what was printed to standard error
 
 +-------------------+-------------+--------------+-------------+-------------+-------------+
@@ -153,11 +180,11 @@ Logging test runs
 
 * ``enableVisualLog`` starts tracing all GUI test interface method
   calls, return values, exceptions, captured screenshots and reference
-  bitmaps to given HTML file.
+  bitmaps. The log is written to given HTML file during the test run.
 
 * ``fmbtlogger.text`` and ``fmbtlogger.csv`` log method calls, return
-  values and exceptions of any Python object, including GUI test
-  interfaces. The log format is plain text or CSV. See ``python -c
+  values and exceptions of any Python object, including instances of
+  GUI test interfaces. The log format is plain text or CSV. See ``python -c
   'import fmbtlogger; help(fmbtlogger.text)'`` for more information.
 
 +-------------------+-------------+--------------+-------------+-------------+-------------+
