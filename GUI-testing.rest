@@ -49,7 +49,7 @@ Receiving screen contents
 
 * ``refreshScreenshot`` fetches the latest screenshot from the device
   under test. <act>Bitmap and <act>OcrText methods (like ``tapBitmap``,
-  ``swipeOcrText``) use most recently with fetched screenshot.
+  ``swipeOcrText``) use most recently fetched screenshot.
 
 * ``refreshView`` fetches UI elements currently on the screen. <act>Text
   methods (like ``tapText``) use most recently fetched UI element
