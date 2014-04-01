@@ -26,7 +26,7 @@ GUI test interface
 GUI test interfaces for multiple platforms have a lot in common,
 but also some platform-specific extensions.
 
-While this document gives only an overview, you get full parameter and
+While this document gives only an overview, you will get full parameter and
 return value documentation for each GUI test interfaces with Python:
 
 * ``python -c 'import fmbtandroid; help(fmbtandroid.Device)'``
