@@ -193,9 +193,10 @@ aal "audiopolicy" {
 }
 ```
 
-In the code above, play_what and stop_what are local variables that
-contain value "music", "alarm" and "phone", depending on for which
-test step the block is executed.
+In the code above, ``play_what`` and ``stop_what`` are local variables
+as they are not listed in the variables block. These variables contain
+value "music", "alarm" and "phone", depending on for which test step
+the block is executed.
 
 
 Visualisation
