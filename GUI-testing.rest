@@ -17,7 +17,7 @@ fMBT provides utilities for GUI testing:
   - capturing reference bitmaps from screenshots from Android, Tizen,
     VNC, Windows and X
 
-  - editing and debugging for Python GUI test scripts.
+  - editing and debugging Python GUI test scripts.
 
 
 GUI test interface
