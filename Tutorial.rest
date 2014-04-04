@@ -157,8 +157,8 @@ aal "audiopolicy" {
 
 However, adding "phone", "navigator", "game" and "video" in this way
 would result in many almost identical test steps. We can avoid
-repeating code by defining several test steps with common ``guard``
-and ``body`` blocks. Inside the blocks, ``input_name`` variable
+repeating code by defining several test steps with common guard
+and body blocks. Inside the blocks, ``input_name`` variable
 contains the name of the test step.
 
 ```
@@ -258,7 +258,8 @@ aal "audiopolicy" {
 ```
 
 ``fmbt-editor`` lets you zoom in and out the visualised model with
-mouse (Ctrl+Wheel) and with keyboard (F5 and then Ctrl++ and Ctrl--).
+mouse (``Ctrl+wheel``) and with keyboard (``F5`` and then ``Ctrl++``
+and ``Ctrl--``).
 
 Visualising above AAL/Python shows that
 
@@ -268,11 +269,10 @@ Visualising above AAL/Python shows that
   destination state is the same state, then the name of the test step
   is written inside the state in the visualisation.
 
-* Test execution starts from the top (the state with
-  ``[initial state]`` tag).
+* Test execution starts from the state tagged ``[initial state]`` on
+  the top.
 
-* States and transitions that the generated test visits are colored
-  green.
+* States and transitions that generated tests visit are colored green.
 
 
 Viewing the model in different perspectives
