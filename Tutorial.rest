@@ -352,24 +352,24 @@ Tags are handy for
 
 As an example of labeling and grouping, we will make the above model
 configurable with an environment variable. ``AUDIOPOLICY_MAXSOUNDS``
-sets the upper limit for how many simultaneously playing sounds can be
-tested. If the environment variable has not been defined, then default
-value "1" will be used.
+sets the upper limit for how many sounds are played simultaneously in
+generated tests. If the environment variable has not been defined,
+then the default will be "3".
 
 In the code below, states where less than maximum number of sounds are
 being played, are tagged as "can play more". As we group all "play ..."
 test steps inside the tag, starting to play new sounds is allowed only in
-these states.
+"can play more" states.
 
 ```
-# preview-show-vars: playing
+# preview-show-vars: playing, headset
 aal "audiopolicy" {
     language "python" { import os }
     variables { playing, headset, max_sounds }
     initial_state {
         playing = set()
         headset = "disconnected"
-        max_sounds = int(os.getenv("AUDIOPOLICY_MAXSOUNDS", "1"))
+        max_sounds = int(os.getenv("AUDIOPOLICY_MAXSOUNDS", "3"))
     }
 
     tag "can play more" {
@@ -409,3 +409,61 @@ aal "audiopolicy" {
     }
 }
 ```
+
+You can see the effect by quitting ``fmbt-editor`` (``Ctrl+Q``), setting
+the environment variable, and launch the editor again:
+
+```
+export AUDIOPOLICY_MAXSOUNDS=1
+fmbt-editor audiopolicy.aal
+```
+
+
+Configuring and splitting test models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Before test generation, AAL/Python runner ``remote_pyaal`` compiles
+AAL/Python into pure Python. The compiler underneath, that is
+``fmbt-aalc``, uses a preprocessor that handles directives
+
+```
+^ifdef "name"
+^include "filename"
+^endif
+```
+
+The preprocessor replaces ``^include "filename"`` with the contents of
+the file. This enables splitting test steps into several files.
+
+The preprocessor removes lines from ``^ifdef "name"`` to ``^endif`` if
+``name`` has not been defined. (Otherwise, it only removes the
+directives.) This can be used for enabling and disabling testing of
+certain test steps.
+
+For example, let's change the above model so that tests can be
+generated and run in test environments with and without bluetooth
+headsets. We do this by adding ``^ifdef "bt"`` and ``^endif`` around
+the last two test steps in the model:
+
+```
+^ifdef "bt"
+    input "connect headset" {
+        guard { return headset == "disconnected" }
+        body  { headset = "connected" }
+    }
+
+    input "disconnect headset" {
+        guard { return headset == "connected" }
+        body  { headset = "disconnected" }
+    }
+^endif
+```
+
+Now we can toggle testing headset in test configuration files. You can
+try it as follows:
+
+* Open test configuration tab in ``fmbt-editor`` (press ``F2``).
+
+* Add ``-D bt`` right after ``remote_pyaal`` and save the
+  configuration (``Ctrl+S``). This triggers updating visualisation and
+  generated test.
