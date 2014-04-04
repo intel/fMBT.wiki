@@ -25,19 +25,19 @@ into the same scenario. For instance, scenario "music is playing when
 call alarm rings" can be tested by starting to play music and then
 calling in. But it can be further tested by letting the navigator add
 the third sound for a while, and when it has finished, checking that
-the music and the call alarm are again routed correctly.
+music and call alarm are again routed correctly.
 
 It would take a great effort to design a test suite with sufficient
 coverage of all the scenarios and interesting paths.
 In this tutorial we will take an alternative approach: let
-fMBT automatically generate and run the tests.
+fMBT automatically generate the test suite.
 
 Modeling
 --------
 
 Instead of trying to design test cases, we only define test steps and
 when they can be tested. This combination, that is test steps and
-their preconditions, is called a *model*. Model-based testing tools,
+their preconditions, is called *model*. Model-based testing tools,
 like fMBT, generate tests automatically based on models.
 
 fmbt-editor
@@ -66,10 +66,10 @@ aal "audiopolicy" {
 }
 ```
 
-This only tells that we use
+This only tells that we will use
 `AAL/Python <https://github.com/01org/fMBT/blob/master/doc/aal_python.txt>`_
 as a modeling language.
-This model has only one state. You can visualise this by launching
+This model has only one state. You can visualise the model by launching
 ``fmbt-editor audiopolicy.aal``, replacing editor contents with code
 above, and pressing ``Ctrl+S`` to save the file. Saving triggers
 updating visualisation.
@@ -85,8 +85,8 @@ system. The design is that test step "play music" will start music
 playback, and the music will be played until executing test step "stop
 music".
 
-We'll add a ``playing`` variable to track which sounds are being
-played. We'll use the variable now in *guards* (preconditions) of
+We add a ``playing`` variable to track which sounds are being
+played. We read the variable in *guard* blocks (preconditions) of
 "play music" and "stop music". For instance, the guard of "play music"
 makes sure that "play music" can be tested only if music is not
 already playing.
@@ -112,11 +112,11 @@ aal "audiopolicy" {
 }
 ```
 
-*Body* blocks of test steps "play music" and "stop music" change the
-conditions after successfully testing the step. This code does not
-tell *how* "play music" and "stop music" actually interact with the
-system under test when being tested. That code will be written in
-*adapter* blocks of these steps later.
+*Body* blocks of test steps "play music" and "stop music" update the
+value of ``playing``. A body block will be executed after successfully
+testing the step. This code does not tell *how* "play music" and "stop
+music" actually interact with the system under test when tested. That
+code will be written in *adapter* blocks later.
 
 The code inside initial_state, guard, body and adapter blocks is pure
 Python. Variables defined in the *variables* block are declared global
@@ -159,7 +159,7 @@ However, adding "phone", "navigator", "game" and "video" in this way
 would result in many almost identical test steps. We can avoid
 repeating code by defining several test steps with common ``guard``
 and ``body`` blocks. Inside the blocks, ``input_name`` variable
-contains the name of the input.
+contains the name of the test step.
 
 ```
 aal "audiopolicy" {
@@ -198,20 +198,20 @@ contain value "music", "alarm" and "phone", depending on for which
 test step the block is executed.
 
 
-Show variable values
-~~~~~~~~~~~~~~~~~~~~
+Visualisation
+~~~~~~~~~~~~~
 
-Visualised model with "music", "alarm" and "phone" has eight states,
-which already makes already hard to follow. And the number of states
-grows quickly. For instance, adding test steps for connecting and
-disconnecting bluetooth headset (see below) doubles the number of
-states.
+Visualised model with "music", "alarm" and "phone" sounds has eight
+states, which already makes it somewhat hard to follow (see code
+above). The number of states grows quickly. For instance, adding test
+steps for connecting and disconnecting bluetooth headset (see code
+below) doubles the number of states to 16.
 
 Printing variable values on states helps understanding the state
 space. ``fmbt-editor`` visualisation can be controlled with
-directives, like ``# preview-show-vars: ...``. For instance, the
-directive below prints values of both ``playing`` and ``headset`` on
-every state.
+directives, such as ``# preview-show-vars: ...``. For instance, the
+directive below prints values of both ``playing`` and ``headset``
+variables on every state.
 
 ```
 # preview-show-vars: playing, headset
@@ -257,12 +257,30 @@ aal "audiopolicy" {
 }
 ```
 
-Looking at the model in different perspectives
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``fmbt-editor`` lets you zoom in and out the visualised model with
+mouse (Ctrl+Wheel) and with keyboard (F5 and then Ctrl++ and Ctrl--).
+
+Visualising above AAL/Python shows that
+
+* States are unique combinations of values of variables.
+
+* Test steps are transitions between states. If the source and the
+  destination state is the same state, then the name of the test step
+  is written inside the state in the visualisation.
+
+* Test execution starts from the top (the state with
+  ``[initial state]`` tag).
+
+* States and transitions that the generated test visits are colored
+  green.
+
+
+Viewing the model in different perspectives
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 In addition to printing values of variables on states, ``fmbt-editor``
-visualisation directives enable taking a look at the model in
-different perspectives.
+visualisation directives help viewing the model in different
+perspectives.
 
 For instance, try replacing the first line on the previous example
 with directive
@@ -281,8 +299,8 @@ directive
 # preview-show-vars: playing
 ```
 
-Other interesting views include showing the part of the state space
-that has been covered by automatically generated test:
+Other interesting views include showing only the part of the state
+space that has been covered by automatically generated test:
 
 ```
 # preview-show-vars: playing, headset
@@ -298,7 +316,7 @@ generated test:
 # preview-show-trans: i:play music
 ```
 
-Finally, sometimes the model would have too many states for
+Finally, sometimes the model may have too many states for almost any
 visualisation. Then the ``preview-depth`` directive may save you from
 huge state spaces and slowness of layouting and painting it. As an
 example, let's limit the visualisation to the depth of one test step
@@ -309,7 +327,7 @@ from the initial state:
 # preview-depth: 1
 ```
 
-Even though the visualisation would not present all states of the
+Even though the visualisation would not present all real states of the
 state space, tests are always generated from the full state space.
 
 
@@ -318,19 +336,20 @@ Tags
 
 Tags are handy for
 
-* labeling states: To label a set of states, define a guard that
+* labeling states. To label a set of states, define a guard that
   returns True in those states.
 
-* grouping test steps: inputs defined inside a tag block can be tested
-  only in states where the guard of the tag *and* the guard of the
-  input return True. This avoids repeating the same conditions in
-  guards of many inputs.
+* grouping test steps. Test steps defined inside a tag block can be
+  tested only in states where the guard of the tag *and* the guard of
+  the input block return True. This avoids repeating the same
+  conditions in guards of many inputs.
 
-* verifying that the system under test is in expected state. These
-  checks are written to adapters block of tags. The block is executed
-  whenever the test generator enters a state labelled with the tag.
+* verifying that the state of the system under test corresponds to
+  tagged state. These checks are written to adapters blocks of
+  tags. The block is executed before test generator chooses next
+  step to be tested.
 
-As an example of labeling and grouping, we will make the model
+As an example of labeling and grouping, we will make the above model
 configurable with an environment variable. ``AUDIOPOLICY_MAXSOUNDS``
 sets the upper limit for how many simultaneously playing sounds can be
 tested. If the environment variable has not been defined, then default
