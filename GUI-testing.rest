@@ -4,13 +4,13 @@ fMBT provides utilities for GUI testing:
 
   - fmbtandroid_ for Android phones, tablets and emulator
 
-  - fmbttizen_ for Tizen mobile (X server) and Tizen IVI (Wayland + Weston)
+  - fmbttizen_ for Tizen mobile and emulator (X server) and Tizen IVI (Wayland + Weston)
 
-  - fmbtvnc_ for anything that runs a VNC server
+  - fmbtvnc_ for anything that runs VNC servers
 
   - fmbtwindows_ for Windows desktops, laptops and tablets
 
-  - fmbtx11_ for an X server
+  - fmbtx11_ for X servers
 
 * fmbt-scripter - a tool for
 
