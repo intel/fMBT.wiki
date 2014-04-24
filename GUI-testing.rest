@@ -55,6 +55,16 @@ Receiving screen contents
   methods (like ``tapText``) use most recently fetched UI element
   information.
 
+* Screenshots are automatically stored in the "screenshots" directory
+  under the working directory, unless something else is specified with
+  ``setScreenshotDir`` and ``setScreenshotSubdir``.
+
+* Disk space needed by screenshots can be controlled with
+  ``setScreenshotLimit`` and ``setScreenshotArchiveMethod``.
+
+* ``screenshot().save(filename)`` saves the latest screenshot to given
+  file.
+
 +-------------------+-------------+--------------+-------------+-------------+-------------+
 |                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
 +-------------------+-------------+--------------+-------------+-------------+-------------+
