@@ -32,6 +32,28 @@ coverage of all the scenarios and interesting paths.
 In this tutorial we will take an alternative approach: let
 fMBT automatically generate the test suite.
 
+
+Before starting
+~~~~~~~~~~~~~~~
+
+There are many code snippets but no screenshots in this tutorial. The
+idea is that you can copy-paste the code to your ``fmbt-editor``,
+save, and see visualisations and automatically generated tests by
+yourself.
+
+This tutorial has three sections. In the first section, *Modeling*, we
+will show how to define test steps with ``fmbt-editor``. You can see
+first automatically generated tests already after the first two code
+snippets in this section.
+
+In the second section, *Implementing test steps*, we will show how to
+make automatically generated tests executable.
+
+In the third section, *Generating different tests*, we will show how
+to generate tests for different purposes from the same set of test
+steps.
+
+
 Modeling
 --------
 
@@ -197,6 +219,26 @@ In the code above, ``play_what`` and ``stop_what`` are local variables
 as they are not listed in the variables block. These variables contain
 value "music", "alarm" and "phone", depending on for which test step
 the block is executed.
+
+That's it: fMBT already generates tests, as you can see in
+``fmbt-editor``'s Test tab (``F6``). In the remaining part of this
+section we will:
+
+* Extend the model by adding bluetooth headset support.
+
+* Go deeper to different visualisation options, that will help
+  understanding and using the Model tab (``F5``).
+
+* Make the model configurable for different tests and environments.
+
+On the other hand, if you are more eager to move on, this is a good
+place to jump to
+
+* `Implementing test steps`_ to see how generated tests are made
+executable
+
+* `Generating different tests`_ to see how fMBT test generator can be
+  configured.
 
 
 Visualisation
@@ -422,6 +464,13 @@ fmbt-editor audiopolicy.aal
 Configuring and splitting test models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+We already demonstrated using environment variable
+(AUDIOPOLICY_MAXSOUNDS) in configuring test models. Here we will
+introduce two more ways: preprocessor directives, that also allow
+splitting test steps to separate files, and user-defined Python
+code. These are controlled with ``remote_pyaal`` parameters in test
+configuration files.
+
 Before test generation, AAL/Python runner ``remote_pyaal`` compiles
 AAL/Python into pure Python. The compiler underneath, that is
 ``fmbt-aalc``, uses a preprocessor that handles directives
@@ -436,9 +485,8 @@ The preprocessor replaces ``^include "filename"`` with the contents of
 the file. This enables splitting test steps into several files.
 
 The preprocessor removes lines from ``^ifdef "name"`` to ``^endif`` if
-``name`` has not been defined. (Otherwise, it only removes the
-directives.) This can be used for enabling and disabling testing of
-certain test steps.
+``name`` has not been defined. This can be used for enabling and
+disabling testing of certain test steps.
 
 For example, let's change the above model so that tests can be
 generated and run in test environments with and without bluetooth
@@ -467,3 +515,149 @@ try it as follows:
 * Add ``-D bt`` right after ``remote_pyaal`` and save the
   configuration (``Ctrl+S``). This triggers updating visualisation and
   generated test.
+
+In addition to preprocessor directives, ``remote_pyaal``'s parameter
+``-c <code>`` defines Python code to be executed before loading the
+model. This can be used, for instance, defining new values for
+AAL/Python variables. For example, let's allow test configuration file
+to override the initial status of the bluetooth headset:
+
+```
+initial_state {
+    playing = set()
+    if not "headset" in globals():
+        headset = "disconnected"
+    max_sounds = int(os.getenv("AUDIOPOLICY_MAXSOUNDS", "3"))
+}
+```
+
+Now, if we want to force test generation to start from the state where
+bluetooth headset is already connected, we only need to define in test
+configuration file:
+
+```
+model = aal_remote(remote_pyaal -c 'headset="connected"' ...)
+```
+
+``remote_pyaal`` accepts many ``-c <code>`` parameters. They will be
+executed in the order of appearance.
+
+
+Implementing test steps
+-----------------------
+
+Implementation of a test step is the code that actually interacts with
+the system under test: sends inputs and checks that the system
+responds as expected. In this section, we will show how to add
+implementations for test steps to AAL/Python.
+
+Implementations are called *adapter* code in AAL/Python: they are the
+"adaptation" layer between abstract test steps seen by the test
+generator and interfaces of the system under test and test
+environment.
+
+
+Sending inputs, verifying correctness
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Adapter is typically shows up in five blocks in AAL/Python: imported
+libraries, initialisation, test step implementations, tag checks and
+finally clean up at the end of test runs. Let's go through them with
+examples.
+
+First, imports are most natural to do in the global code that is
+executed always when AAL/Python model is loaded:
+
+```
+language "python" {
+    # import Python libraries needed for communicating with the system
+    # under test and the test environment.
+}
+```
+
+Second, *adapter_init* is executed only if fMBT is launched for both
+test generation and execution - in contrast to the language block code
+that is executed also for plain test generation, too. That is,
+*adapter_init* is not executed for generating tests shown on
+``fmbt-editor``'s Test tab.
+
+```
+adapter_init {
+    # This is a good place to
+    # * establish connections to the system under test and test environment
+    # * initialize them for test run
+}
+```
+
+Third, adapter blocks of test steps. An adapter block is executed when
+the test generator decides to execute the test step.
+
+```
+input "connect headset" {
+    guard   { return headset == "disconnected" }
+    body    { headset = "connected" }
+    adapter {
+        # Send input to the system under test.
+        # Verify correct response, if possible.
+        # Some verifications can be done in tags, too.
+
+        # Failing Python's assert means that test step failed.
+
+        # Example:
+        # testenv.headset.power_on()
+        # testenv.headset.connect(audio_system_id)
+        # assert sut.check_headset_connected()
+    }
+}
+```
+
+Fourth, adapter blocks of tags. An adapter block is executed whenever
+test generator arrives to a state labelled with the tag.
+
+```
+tag "check sound" {
+    guard   { return len(playing) > 0 }
+    adapter {
+        # Do not change the state of the system under test
+        # or the model state (that is, do not write to variables you
+        # initialised in the initial_state block).
+        # Observe that SUT works as it should always in this kind of
+        # state.
+
+        # Failing Python's assert means that state check failed.
+
+        # Example:
+        # if headset == "connected":
+        #     testenv.headset.record_sound("heard.wav", seconds=1.0)
+        # else:
+        #     testenv.mic.record_sound("heard.wav", seconds=1.0)
+        # assert helpers.check_correct_sound(playing, "heard.wav")
+    }
+}
+```
+
+Finally, when fMBT test run is finished, test setup tear down is
+handled by
+
+```
+adapter_exit {
+    # Clean-up test setup, fetch relevant logs, crash dumps,
+    # etc.
+
+    # "verdict" and "reason" variables contain more detailed
+    # information why test run ended. For instance, verdict
+    # can have value "pass" and reason "coverage 0.95 reached".
+}
+```
+
+After implementing test steps and relevant checks in tags, tests can
+be both generated and run with command
+
+```
+fmbt -l test.log test.conf
+```
+
+where test.conf is a test configuration shown in ``F2`` tab in
+``fmbt-editor``. Contents of the log file (test.log) is XML.
+``fmbt-log`` is handy for picking up relevant information from the log
+for various purposes.
