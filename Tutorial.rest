@@ -238,7 +238,7 @@ On the other hand, if you are more eager to move on, this is a good
 place to jump to
 
 * `Implementing test steps`_ to see how generated tests are made
-executable
+  executable
 
 * `Generating different tests`_ to see how fMBT test generator can be
   configured.
