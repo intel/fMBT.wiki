@@ -28,34 +28,35 @@ the third sound for a while, and when it has finished, checking that
 music and call alarm are again routed correctly.
 
 It would take a great effort to design a test suite with sufficient
-coverage of all the scenarios and interesting paths.
-In this tutorial we will take an alternative approach: let
-fMBT automatically generate the test suite.
+coverage of all the scenarios and interesting paths.  In this tutorial
+we will take an alternative approach: let `fMBT
+<https://01.org/fmbt/>`_ automatically generate and run the test
+suite.
 
 
 Before starting
-~~~~~~~~~~~~~~~
+---------------
 
 There are many code snippets but no screenshots in this tutorial. The
 idea is that you can copy-paste the code to your ``fmbt-editor``,
 save, and see visualisations and automatically generated tests by
 yourself.
 
-This tutorial has three sections. In the first section, *Modeling*, we
+This tutorial has three sections. In the first section, `Modeling`_, we
 will show how to define test steps with ``fmbt-editor``. You can see
 first automatically generated tests already after the first two code
 snippets in this section.
 
-In the second section, *Implementing test steps*, we will show how to
+In the second section, `Implementing test steps`_, we will show how to
 make automatically generated tests executable.
 
-In the third section, *Generating different tests*, we will show how
+In the third section, `Generating different tests`_, we will show how
 to generate tests for different purposes from the same set of test
 steps.
 
 
 Modeling
---------
+========
 
 Instead of trying to design test cases, we only define test steps and
 when they can be tested. This combination, that is test steps and
@@ -63,7 +64,7 @@ their preconditions, is called *model*. Model-based testing tools,
 like fMBT, generate tests automatically based on models.
 
 fmbt-editor
-~~~~~~~~~~~
+-----------
 
 A handy tool for modeling is ``fmbt-editor``. It can be used for
 
@@ -77,7 +78,9 @@ A handy tool for modeling is ``fmbt-editor``. It can be used for
 
 You can also use your favourite editor to edit model and test
 configuration files, and use ``fmbt-editor --preview-only`` to
-visualise them.
+visualise them. `AAL-mode
+<https://raw.githubusercontent.com/01org/fMBT/master/misc/aal-mode.el>`_
+is provided for Emacs users.
 
 Let's start with a minimal model:
 
@@ -100,7 +103,7 @@ Visualised model gets more interesting when we add first test steps.
 
 
 First steps
-~~~~~~~~~~~
+-----------
 
 Let's add first test steps to start and stop playing music in the
 system. The design is that test step "play music" will start music
@@ -146,7 +149,7 @@ in each of these blocks.
 
 
 Next steps
-~~~~~~~~~~
+----------
 
 If we would add new sound types using the same pattern, testing alarm
 would look like this:
@@ -242,7 +245,7 @@ executable
 
 
 Visualisation
-~~~~~~~~~~~~~
+-------------
 
 Visualised model with "music", "alarm" and "phone" sounds has eight
 states, which already makes it somewhat hard to follow (see code
@@ -319,7 +322,7 @@ Visualising above AAL/Python shows that
 
 
 Viewing the model in different perspectives
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------------------------
 
 In addition to printing values of variables on states, ``fmbt-editor``
 visualisation directives help viewing the model in different
@@ -375,7 +378,7 @@ state space, tests are always generated from the full state space.
 
 
 Tags
-~~~~
+----
 
 Tags are handy for
 
@@ -462,7 +465,7 @@ fmbt-editor audiopolicy.aal
 
 
 Configuring and splitting test models
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------------------
 
 We already demonstrated using environment variable
 (AUDIOPOLICY_MAXSOUNDS) in configuring test models. Here we will
@@ -544,26 +547,53 @@ executed in the order of appearance.
 
 
 Implementing test steps
------------------------
+=======================
 
 Implementation of a test step is the code that actually interacts with
 the system under test: sends inputs and checks that the system
-responds as expected. In this section, we will show how to add
-implementations for test steps to AAL/Python.
-
-Implementations are called *adapter* code in AAL/Python: they are the
-"adaptation" layer between abstract test steps seen by the test
-generator and interfaces of the system under test and test
+responds as expected. Implementations are called *adapter* in
+fMBT: they are the adaptation layer between abstract test steps seen
+by the test generator and interfaces of the system under test and test
 environment.
+
+There are many alternatives for implementing test steps. For instance:
+
+* Convert output of ``fmbt -o adapter=dummy test.conf | fmbt-log``
+  into a series of function calls in a C (or some other programming
+  language) module. This way you can compile fMBT-generated tests as
+  part device drivers, firmware on embedded devices, and other
+  components where interfaces are hard to reach from fmbt userspace
+  process. The downside is that generated tests are static (this is
+  *offline* model-based testing), and you will need to implement your
+  own way to log test runs and interpret results.
+
+* Implement a *remote adapter* that communicates with the fMBT
+  process. When launching test execution, fMBT spawns this process and
+  requests it to execute a test step at a time. You have freedom to
+  choose the programming language for test steps. Responses from the
+  adapter can affect test generation (*online* model-based
+  testing). The downside is implementing the remote adapter protocol,
+  that is fairly simple.
+
+* Write test step implementations in Python modules that you import
+  and call from AAL/Python, or write them directly to AAL/Python. This
+  forces implementing test steps so that they are easily called from
+  Python. On the other hand, this enables using AAL/Python variables
+  in the adapter code, and you get logging and exception traceback
+  recording for free. This is the easiest way to implement adapter,
+  given that Python works for you.
+
+In this section, we will show how to implement test steps in
+AAL/Python.
 
 
 Sending inputs, verifying correctness
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------------------
 
-Adapter is typically shows up in five blocks in AAL/Python: imported
-libraries, initialisation, test step implementations, tag checks and
-finally clean up at the end of test runs. Let's go through them with
-examples.
+Adapter-related code can show up in five blocks in AAL/Python:
+imported libraries, initialisation, test step implementations, tag
+checks, and finally clean up at the end of test runs. Let's go through
+these with examples.
 
 First, imports are most natural to do in the global code that is
 executed always when AAL/Python model is loaded:
@@ -577,9 +607,9 @@ language "python" {
 
 Second, *adapter_init* is executed only if fMBT is launched for both
 test generation and execution - in contrast to the language block code
-that is executed also for plain test generation, too. That is,
-*adapter_init* is not executed for generating tests shown on
-``fmbt-editor``'s Test tab.
+that is executed also for plain test generation, too. Therefore,
+*adapter_init* or any other *adapter* blocks are not executed when
+generating tests shown on ``fmbt-editor``'s Test tab.
 
 ```
 adapter_init {
@@ -661,3 +691,68 @@ where test.conf is a test configuration shown in ``F2`` tab in
 ``fmbt-editor``. Contents of the log file (test.log) is XML.
 ``fmbt-log`` is handy for picking up relevant information from the log
 for various purposes.
+
+
+Observations that affect test generation
+----------------------------------------
+
+Most often tests can be implemented only by sending inputs and
+verifying responses, as described in previous subsection. Whenever
+this is possible, it is a good idea to stick with that: it is simple,
+reproducable, deterministic, and easy to debug.
+
+This subsection goes deeper into more difficult cases. In these cases
+we need to observe the status of the system under test or test
+environment, and adapt test generation accordingly. For instance,
+adapter code may observe an unexpected response that is not really an
+error, but it may delay or prevent testing test steps planned by the
+test generator. As a result, test generator needs to regenerate
+currently running test.
+
+As a simple example of run-time observations that affect test
+generation, our *adapter_init* could detect if a headset device is
+available in the test setup. If it is not, then it would run the test
+without testing headset actions.
+
+```
+adapter_init {
+    if not testenv.headset_found():
+        headset = "not available"
+}
+```
+
+Because the headset variable gets value "not available", "connect
+teststep" and "disconnect headset" test steps will never be tested,
+because their guards will always return False.
+
+Note the fundamental difference between this solution and test
+configuration option ``-D bt`` in `Configuring and splitting test
+models`_. In this approach, not being able to find headset in the test
+environment is not an error. Test log and test reports reveal that
+headset has not been tested. On the other hand, without this kind of
+run-time configurability, like in the ``-D bt`` case, "connect
+headset" test step would fail if headset could not be found.
+
+**Output test steps** are test steps whose execution is triggered by
+observations made on the system under test. Observations are made by
+*adapter* blocks of output test steps. If a block returns True, it
+tells the test generator that the output has been observed and should
+be executed. If the *guard* is not given or returns True, taking the
+test step is accepted by the model, and the *body* of the test step is
+executed.
+
+To be continued...
+
+```
+output "wav stopped" {
+    ...
+}
+```
+
+
+
+
+Generating different tests
+==========================
+
+To be continued...
