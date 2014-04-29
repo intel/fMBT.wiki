@@ -380,31 +380,34 @@ state space, tests are always generated from the full state space.
 Tags
 ----
 
-Tags are handy for
+Tags are named conditions that are either True or False on every
+state. They are handy for many purposes.
 
-* labeling states. To label a set of states, define a guard that
+* Tags label states. To label a set of states, define a guard that
   returns True in those states.
 
-* grouping test steps. Test steps defined inside a tag block can be
+* Tags group test steps. Test steps defined inside a tag block can be
   tested only in states where the guard of the tag *and* the guard of
   the input block return True. This avoids repeating the same
   conditions in guards of many inputs.
 
-* verifying that the state of the system under test corresponds to
-  tagged state. These checks are written to adapters blocks of
-  tags. The block is executed before test generator chooses next
-  step to be tested.
+* Tags help verifying that the state of the system under test
+  corresponds to tagged states. These checks are written to adapters
+  blocks of tags. The block is executed whenever test execution enters
+  a state with the tag.
 
-As an example of labeling and grouping, we will make the above model
-configurable with an environment variable. ``AUDIOPOLICY_MAXSOUNDS``
-sets the upper limit for how many sounds are played simultaneously in
-generated tests. If the environment variable has not been defined,
-then the default will be "3".
+An example on using tags for verifying will be given in `Implementing
+test steps`_. As an example of labeling and grouping, we will make the
+above model configurable with an environment
+variable. ``AUDIOPOLICY_MAXSOUNDS`` sets the upper limit for how many
+sounds are played simultaneously in generated tests. If the
+environment variable has not been defined, then the default will be
+"3".
 
 In the code below, states where less than maximum number of sounds are
-being played, are tagged as "can play more". As we group all "play ..."
-test steps inside the tag, starting to play new sounds is allowed only in
-"can play more" states.
+being played, are tagged as "can play more". Because we group all "play
+music/alarm/phone" steps inside the tag, starting to play new sounds
+is allowed only in "can play more" states.
 
 ```
 # preview-show-vars: playing, headset
@@ -722,7 +725,7 @@ adapter_init {
 ```
 
 Because the headset variable gets value "not available", "connect
-teststep" and "disconnect headset" test steps will never be tested,
+headset" and "disconnect headset" test steps will never be tested,
 because their guards will always return False.
 
 Note the fundamental difference between this solution and test
@@ -733,23 +736,75 @@ headset has not been tested. On the other hand, without this kind of
 run-time configurability, like in the ``-D bt`` case, "connect
 headset" test step would fail if headset could not be found.
 
-**Output test steps** are test steps whose execution is triggered by
-observations made on the system under test. Observations are made by
-*adapter* blocks of output test steps. If a block returns True, it
-tells the test generator that the output has been observed and should
-be executed. If the *guard* is not given or returns True, taking the
-test step is accepted by the model, and the *body* of the test step is
-executed.
+**Outputs** are test steps whose execution is triggered by
+observations made on the system under test - in contrast to inputs,
+whose execution is triggered by the test generator. Observations are
+made in the *adapter* blocks of output test steps. If a block returns
+True, it tells the test generator that the output has been observed
+and the test step has been executed. The test generator only validates
+if it was legal to execute the test step. If the *guard* is not
+defined or returns True, taking the test step was accepted by the
+model, so the test generator executes the *body* of the test step. If
+the guard returns False, the observation was illegal, and the test run
+fails.
 
-To be continued...
+"Playback stopped" below is an output test step. Its adapter checks if
+any of the music files that currently being played (music.mp3,
+alarm.mp3 or phone.mp3) will stop soon. If so, it will wait until all
+such playbacks really stop and update the ``playing`` variable
+accordingly.
 
 ```
-output "wav stopped" {
-    ...
+output "playback stopped" {
+    guard   { return len(playing) > 0 }
+    adapter {
+        # If there's less than, say, 2 seconds until playing a sound
+        # of any role file will stop, then
+        # 1. sleep until all such playbacks have stopped,
+        # 2. remove corresponding items from the playing variable
+        # 3. return True
+    }
 }
 ```
 
+The idea of this example output test step is to prevent generated
+tests to fail because of a sound file ends without test framework
+noticing it. That is, imagine a generated test of the form
 
+* play music
+* play alarm
+* stop alarm
+* play alarm
+* stop alarm
+* play alarm
+* stop alarm
+* ...
+
+This never executes "stop music", nevertheless playing music will
+eventually stop.
+
+The test generator runs adapter blocks of all output test steps before
+choosing an input test step to be executed. It is sometimes convenient
+to implement an adapter block of an output that can report many
+alternative observations. Therefore, in addition to returning True or
+False, the adapter block can return any output or even input action:
+
+```
+output "music stopped" {
+    guard { return "music" in playing }
+    body  { playing.remove("music") }
+}
+
+output "poll stopped" {
+    guard   { return False }
+    adapter {
+        ...
+        if stopped_mp3 == "music.mp3":
+            return output("music stopped")
+        ...
+    }
+}
+```
 
 
 Generating different tests
