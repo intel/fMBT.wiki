@@ -4,6 +4,8 @@ fMBT provides utilities for GUI testing:
 
   - fmbtandroid_ for Android phones, tablets and emulator
 
+  - fmbtchromiumos_ for Chromium OS devices (available in fMBT devel branch at the moment)
+
   - fmbttizen_ for Tizen mobile and emulator (X server) and Tizen IVI (Wayland + Weston)
 
   - fmbtvnc_ for anything that runs VNC servers
@@ -14,7 +16,7 @@ fMBT provides utilities for GUI testing:
 
 * fmbt-scripter - a tool for
 
-  - capturing reference bitmaps from screenshots from Android, Tizen,
+  - capturing reference bitmaps from screenshots from Android, Chromium OS, Tizen,
     VNC, Windows and X
 
   - editing and debugging Python GUI test scripts.
@@ -30,6 +32,8 @@ While this document gives only an overview, you will get full parameter and
 return value documentation for each GUI test interfaces with Python:
 
 * ``python -c 'import fmbtandroid; help(fmbtandroid.Device)'``
+
+* ``python -c 'import fmbtchromiumos; help(fmbtchromiumos.Device)'``
 
 * ``python -c 'import fmbttizen; help(fmbttizen.Device)'``
 
@@ -65,13 +69,13 @@ Receiving screen contents
 * ``screenshot().save(filename)`` saves the latest screenshot to given
   file.
 
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|refreshScreenshot  | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|refreshView        | Y           |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|                   | fmbtandroid | fmbtchromiumos | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|refreshScreenshot  | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|refreshView        | Y           |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
 
 
 Verifying screen contents
@@ -96,22 +100,22 @@ Verifying screen contents
 * Items found with ``findItemsBy...`` can be acted upon with
   ``tapItem`` and ``swipeItem``.
 
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| verifyBitmap      | Y           | Y            | Y           | Y           | Y           |
-| verifyOcrText     |             |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| verifyText        | Y           |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| screenshot        | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| view              | Y           |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| ocrEngine         | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| oirEngine         | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|                   | fmbtandroid | fmbtchromiumos | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| verifyBitmap      | Y           | Y              | Y            | Y           | Y           | Y           |
+| verifyOcrText     |             |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| verifyText        | Y           |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| screenshot        | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| view              | Y           |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| ocrEngine         | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| oirEngine         | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
 
 Sending touch or mouse input
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,24 +130,24 @@ Sending touch or mouse input
   mouse event with button X is sent. If button=0, then only mouse move
   is sent, resulting in hovering over given location.
 
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| drag              | touch       | touch        | mouse       | touch       | mouse       |
-|                   |             | mouse        |             | mouse       |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| swipe,            | touch       | touch        | mouse       | touch       | mouse       |
-| swipeBitmap,      |             | mouse        |             | mouse       |             |
-| swipeOcrText      |             |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| swipeText         | touch       |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| tap,              | touch       | touch        | mouse       | touch       | mouse       |
-| tapBitmap,        |             | mouse        |             | mouse       |             |
-| tapOcrText        |             |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| tapText           | touch       |              |             |             |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|                   | fmbtandroid | fmbtchromiumos | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| drag              | touch       | mouse          | touch        | mouse       | touch       | mouse       |
+|                   |             |                | mouse        |             | mouse       |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| swipe,            | touch       | mouse          | touch        | mouse       | touch       | mouse       |
+| swipeBitmap,      |             |                | mouse        |             | mouse       |             |
+| swipeOcrText      |             |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| swipeText         | touch       |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| tap,              | touch       | mouse          | touch        | mouse       | touch       | mouse       |
+| tapBitmap,        |             |                | mouse        |             | mouse       |             |
+| tapOcrText        |             |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| tapText           | touch       |                |              |             |             |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
 
 
 Sending keyboard input
@@ -155,15 +159,15 @@ Sending keyboard input
 
 * ``keyNames`` returns list of key names supported by pressKey.
 
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| keyNames          | Y           |              | Y           | Y           |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| pressKey          | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| type              | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|                   | fmbtandroid | fmbtchromiumos | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| keyNames          | Y           |                |              | Y           | Y           |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| pressKey          | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| type              | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
 
 
 Executing commands remotely
@@ -178,11 +182,11 @@ Executing commands remotely
 
   3) what was printed to standard error
 
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| shellSOE          | Y           | Y            |             | Y           |             |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|                   | fmbtandroid | fmbtchromiumos | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| shellSOE          | Y           | Y              | Y            |             | Y           |             |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
 
 
 Logging test runs
@@ -197,11 +201,11 @@ Logging test runs
   GUI test interfaces. The log format is plain text or CSV. See ``python -c
   'import fmbtlogger; help(fmbtlogger.text)'`` for more information.
 
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-|                   | fmbtandroid | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
-| enableVisualLog   | Y           | Y            | Y           | Y           | Y           |
-+-------------------+-------------+--------------+-------------+-------------+-------------+
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+|                   | fmbtandroid | fmbtchromiumos | fmbttizen    | fmbtvnc     | fmbtwindows | fmbtx11     |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
+| enableVisualLog   | Y           | Y              | Y            | Y           | Y           | Y           |
++-------------------+-------------+----------------+--------------+-------------+-------------+-------------+
 
 
 fmbtandroid
@@ -220,6 +224,31 @@ Example:
  import fmbtandroid
  d = fmbtandroid.Device()
  d.swipe((0.5, 0.85), "east") # open lock screen
+
+fmbtchromiumos
+--------------
+
+Prerequisites:
+
+* Enable ssh login to the Chromium OS device without password.
+
+  Example with Qemu:
+
+  - Launch Qemu with port forwarding, for instance
+  ``... -net nic,model=virtio -net user,hostfwd=tcp::9222-:22``.
+
+  - Press ``Ctrl-Alt-T`` in the browser. When in ``crosh>``
+    prompt, enter ``shell``.
+
+  - Copy your ssh public key: ``scp you@10.0.2.2 'cat .ssh/id_rsa.pub' >
+    ~/.ssh/authorized_keys``.
+
+Chromium OS in Qemu example:
+
+::
+ import fmbtchromiumos
+ d = fmbtchromiumos.Device("ssh -p 9222 chronos@localhost")
+ print d.shellSOE("echo Welcome, $(whoami); pwd")[1]
 
 fmbttizen
 ---------
