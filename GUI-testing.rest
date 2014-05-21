@@ -246,6 +246,7 @@ Prerequisites:
 Chromium OS in Qemu example:
 
 ::
+
  import fmbtchromiumos
  d = fmbtchromiumos.Device("ssh -p 9222 chronos@localhost")
  print d.shellSOE("echo Welcome, $(whoami); pwd")[1]
