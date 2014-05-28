@@ -4,7 +4,7 @@ fMBT provides utilities for GUI testing:
 
   - fmbtandroid_ for Android phones, tablets and emulator
 
-  - fmbtchromiumos_ for Chromium OS / Chrome OS devices
+  - fmbtchromiumos_ for Chromium OS devices
 
   - fmbttizen_ for Tizen mobile and emulator (X server) and Tizen IVI (Wayland + Weston)
 
