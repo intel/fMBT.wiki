@@ -810,4 +810,271 @@ output "poll stopped" {
 Generating different tests
 ==========================
 
-To be continued...
+Test generation is controlled with parameters given in test
+configuration files (``F2`` in ``fmbt-editor``). Parameters are
+
+*heuristic*: defines algorithm that picks next input action to be
+tested.
+
+*coverage*: defines how coverage is measured.
+
+*end conditions*: define when test generation and execution stops, and
+ what is the test verdict for each condition.
+
+Complete list of options is can be found in `test configuration
+<https://raw.githubusercontent.com/01org/fMBT/master/doc/configuration.txt>`_.
+In this tutorial we will concentrate an selected examples.
+
+Reference model for test generation
+-----------------------------------
+
+We will use following AAL/Python model in test generation examples in
+this section.
+
+```
+aal "audiopolicy" {
+    language "python" {}
+    variables { playing, headset }
+    initial_state {
+        playing = set()
+        headset = "disconnected"
+    }
+
+    tag "music", "alarm", "phone" {
+        guard { return tag_name in playing }
+    }
+
+    tag "headset connected", "headset disconnected" {
+        guard { return tag_name.split()[1] == headset }
+    }
+
+    input "play music", "play alarm", "play phone" {
+        guard {
+            play_what = input_name.split()[1]
+            return not play_what in playing
+        }
+        body  {
+            play_what = input_name.split()[1]
+            playing.add(play_what)
+        }
+    }
+
+    input "stop music", "stop alarm", "stop phone" {
+        guard {
+            stop_what = input_name.split()[1]
+            return stop_what in playing
+        }
+        body  {
+            stop_what = input_name.split()[1]
+            playing.remove(stop_what)
+        }
+    }
+
+    input "connect headset" {
+        guard { return headset == "disconnected" }
+        body  { headset = "connected" }
+    }
+
+    input "disconnect headset" {
+        guard { return headset == "connected" }
+        body  { headset = "disconnected" }
+    }
+}
+```
+
+This model differs from the test model in the `Visualisation`_ section
+only in one sense. We have added tags to demonstrate certain test
+generation features. Tags ``alarm``, ``music`` and ``phone`` present
+sounds being played at a state. Furthermore, every state
+has either ``headset connected`` or ``headset disconnected`` tag.
+
+
+Random test generation
+----------------------
+
+The most simple test generation algorithm is random. Evenly
+distributed random choice is the default test generation
+heuristic. For instance, the following test configuration file
+(``random.conf``) results in a ten-step random test:
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+pass      = steps(10)
+```
+
+You can generate the test from command line by ``fmbt random.conf |
+fmbt-log``.
+
+In the second example, we use weighted random test generation. It
+allows defining weights for input test steps at any state, and
+specifically at states with certain tags.
+
+For example, ``usage-without-headset.w``:
+
+```
+"i:play .*"              = 1
+"i:stop alarm"           = 9
+"i:stop phone"           = 4
+"i:stop music"           = 1
+["phone"] "i:stop music" = 100
+```
+
+The first line of the weight file defines equal weight (1) for all
+``i:play...`` test steps. Next three lines define weights 9, 4 and 1
+for stopping alarm, phone and music. That is, if music and alarm are
+being played and either one is stopped next, nine times out of ten (on
+average) it will be the alarm. The last line sets a very high weight for
+stopping music when phone is being played. That is, with these random
+tests we want to test the system like a user that almost always stops
+the background music when speaking on the phone.
+
+Finally, ``usage-without-headset.w`` file does not give any weight for
+``connect headset`` and ``disconnect headset`` test steps. Those steps
+get the default weight, that is zero. If test generator is at a state
+that includes test steps with non-zero weights, it never chooses a
+step with a zero weight. However, if every test step available at a
+state has weight zero, then all have equal probability to be
+chosen. The default weight can be changed to one by starting the
+weight file with line ``".*" = 1``.
+
+You can generate a 100-step long random test that uses the weight file
+with the following test configuration ``usage-without-headset.conf``:
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = weight(usage-without-headset.w)
+pass      = steps(100)
+```
+
+Now, let's see the effect of the last line in the weight file, that
+is, weigth 100 for stopping music when on the phone. When you generate
+the test in ``fmbt-editor``, you can inspect the generated test in the
+Test tab (``F6``). First, make tags visible by right-clicking the Test
+tab and choosing ``Tags``. Then press ``Ctrl-F`` to open the Find
+dialog, and type "music, phone". Finally keep pressing ``Ctrl-F`` to
+go to the next matching string. You can observe that the next test
+step after each match is "i:stop music", at least very often, due to
+the weight 100.
+
+The same thing can be checked from command line by formatting tags
+before a test step (``tb``) and selected action (``as``) on the same
+line with ``fmbt-log``:
+
+```
+fmbt usage-without-headset.conf | fmbt-log -f '$tb;  $as' | grep 'music;' | grep 'phone;'
+```
+
+
+Test step combinations
+----------------------
+
+1. Every test step at least once.
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = lookahead(5)
+coverage  = perm(1)
+
+pass      = coverage(1)
+inconc    = steps(100)
+
+on_pass   = exit(0)
+on_inconc = exit(0)
+```
+
+2. Permutations of every *n* test steps.
+
+With parameter n=2, Test combinations
+- "i:play music", "i:play alarm"
+- "i:play music", "i:play phone"
+- "i:play music", "i:connect headset"
+- ...
+
+for every test step.
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = lookahead(5)
+coverage  = perm(2)
+
+pass      = coverage(1)
+pass      = lookahead_noprogress(5)
+
+on_pass   = exit(0)
+on_inconc = exit(0)
+```
+
+3. Permutations of certain test steps.
+
+Test every combination where the first test step either connects or
+disconnects headset, and the second test step starts playing alarm,
+music or phone.
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = lookahead(5)
+coverage  = perm(2, 'i:.*headset', 'i:play.*')
+
+pass      = coverage(1)
+pass      = lookahead_noprogress(5)
+
+on_pass   = exit(0)
+on_inconc = exit(0)
+```
+
+
+Test steps in certain order and under certain circumstances
+-----------------------------------------------------------
+
+1. usecase(step1 then step2)
+
+First test stopping alarm, then stopping phone, and finally test
+stopping music ten times.
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = lookahead(5)
+coverage  = usecase("i:stop alarm" then "i:stop phone" then 10 * "i:stop music")
+
+pass      = coverage(1)
+inconc    = steps(100)
+
+on_pass   = exit(0)
+on_inconc = exit(0)
+```
+
+In addition to "then" you use cases can be combined with operators
+"and" and "or".
+
+2. usecase([at tag] step)
+
+Test stopping phone when music is playing with headset connected.
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = lookahead(5)
+coverage  = usecase(["music" and "headset connected"] "i:stop phone")
+
+pass      = coverage(1)
+inconc    = steps(100)
+
+on_pass   = exit(0)
+on_inconc = exit(0)
+```
+
+3. usecase([exactly every n] steps)
+
+Test connecting headset in every case where exactly two of the tags
+"alarm", "music" and "phone" are on. Try with values 0, 1 and 3, too.
+
+```
+model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
+heuristic = lookahead(5)
+coverage  = usecase(([exactly every 2 "alarm|music|phone"] "i:connect headset"))
+
+pass      = coverage(1)
+inconc    = steps(100)
+
+on_pass   = exit(0)
+on_inconc = exit(0)
+```
