@@ -813,13 +813,12 @@ Generating different tests
 Test generation is controlled with parameters given in test
 configuration files (``F2`` in ``fmbt-editor``). Parameters are
 
-*heuristic*: defines algorithm that picks next input action to be
-tested.
+- *heuristic*: defines which algorithm selects input actions to be tested.
 
-*coverage*: defines how coverage is measured.
+- *coverage*: defines how coverage is measured.
 
-*end conditions*: define when test generation and execution stops, and
- what is the test verdict for each condition.
+- *end conditions*: define when test generation and execution stops,
+  and what is the test verdict for each condition.
 
 Complete list of options is can be found in `test configuration
 <https://raw.githubusercontent.com/01org/fMBT/master/doc/configuration.txt>`_.
@@ -885,8 +884,8 @@ aal "audiopolicy" {
 This model differs from the test model in the `Visualisation`_ section
 only in one sense. We have added tags to demonstrate certain test
 generation features. Tags ``alarm``, ``music`` and ``phone`` present
-sounds being played at a state. Furthermore, every state
-has either ``headset connected`` or ``headset disconnected`` tag.
+sounds being played at each state. Furthermore, every state has either
+the ``headset connected`` or the ``headset disconnected`` tag.
 
 
 Random test generation
@@ -902,10 +901,13 @@ model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
 pass      = steps(10)
 ```
 
-You can generate the test from command line by ``fmbt random.conf |
-fmbt-log``.
+You can see generated test on the Test tab on ``fmbt-editor``, or with
+command line by ``fmbt random.conf | fmbt-log``. In this command,
+``fmbt`` generates the test. ``fmbt-log`` reads the log from standard
+input and extracts test steps and the test verdict from the log (this
+is the default ``fmbt-log`` output format).
 
-In the second example, we use weighted random test generation. It
+In the second example, we will use weighted random test generation. It
 allows defining weights for input test steps at any state, and
 specifically at states with certain tags.
 
@@ -928,14 +930,14 @@ stopping music when phone is being played. That is, with these random
 tests we want to test the system like a user that almost always stops
 the background music when speaking on the phone.
 
-Finally, ``usage-without-headset.w`` file does not give any weight for
-``connect headset`` and ``disconnect headset`` test steps. Those steps
-get the default weight, that is zero. If test generator is at a state
-that includes test steps with non-zero weights, it never chooses a
-step with a zero weight. However, if every test step available at a
+Finally, the ``usage-without-headset.w`` file does not give any weight
+for ``connect headset`` and ``disconnect headset`` test steps. Those
+steps get the default weight, that is zero. If test generator is at a
+state that includes test steps with non-zero weights, it never chooses
+a step with a zero weight. However, if every test step available at a
 state has weight zero, then all have equal probability to be
-chosen. The default weight can be changed to one by starting the
-weight file with line ``".*" = 1``.
+chosen. New default weight can be assigned to every test step, for
+instance with line ``".*" = 1`` in the weight file.
 
 You can generate a 100-step long random test that uses the weight file
 with the following test configuration ``usage-without-headset.conf``:
@@ -953,8 +955,8 @@ Test tab (``F6``). First, make tags visible by right-clicking the Test
 tab and choosing ``Tags``. Then press ``Ctrl-F`` to open the Find
 dialog, and type "music, phone". Finally keep pressing ``Ctrl-F`` to
 go to the next matching string. You can observe that the next test
-step after each match is "i:stop music", at least very often, due to
-the weight 100.
+step after each match is "i:stop music" -- at least very often -- due
+to the weight 100.
 
 The same thing can be checked from command line by formatting tags
 before a test step (``tb``) and selected action (``as``) on the same
@@ -968,7 +970,9 @@ fmbt usage-without-headset.conf | fmbt-log -f '$tb;  $as' | grep 'music;' | grep
 Test step combinations
 ----------------------
 
-1. Every test step at least once.
+(TODO: explanations.)
+
+1. Test every test step at least once.
 
 ```
 model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
@@ -982,15 +986,19 @@ on_pass   = exit(0)
 on_inconc = exit(0)
 ```
 
-2. Permutations of every *n* test steps.
+2. Test permutations of every *n* test steps.
 
-With parameter n=2, Test combinations
+With parameter *n* = 2, fMBT will test combinations
+
 - "i:play music", "i:play alarm"
+
 - "i:play music", "i:play phone"
+
 - "i:play music", "i:connect headset"
+
 - ...
 
-for every test step.
+and the same for every other test step.
 
 ```
 model     = aal_remote(remote_pyaal -l aal.log audiopolicy.aal)
@@ -1004,10 +1012,10 @@ on_pass   = exit(0)
 on_inconc = exit(0)
 ```
 
-3. Permutations of certain test steps.
+3. Test only certain permutations.
 
-Test every combination where the first test step either connects or
-disconnects headset, and the second test step starts playing alarm,
+Test every test step combination where the first step either connects
+or disconnects a headset, and the second step starts playing alarm,
 music or phone.
 
 ```
@@ -1026,7 +1034,7 @@ on_inconc = exit(0)
 Test steps in certain order and under certain circumstances
 -----------------------------------------------------------
 
-1. usecase(step1 then step2)
+1. usecase(step1 then/and/or step2)
 
 First test stopping alarm, then stopping phone, and finally test
 stopping music ten times.
@@ -1043,10 +1051,7 @@ on_pass   = exit(0)
 on_inconc = exit(0)
 ```
 
-In addition to "then" you use cases can be combined with operators
-"and" and "or".
-
-2. usecase([at tag] step)
+2. usecase([at tags] step)
 
 Test stopping phone when music is playing with headset connected.
 
