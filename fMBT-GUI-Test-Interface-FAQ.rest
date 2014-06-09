@@ -1,5 +1,4 @@
-fMBT GUI testing interface FAQ
-==============================
+Questions:
 
 * `Why locating a bitmap fails?`_
 
@@ -53,8 +52,8 @@ How can I get coordinates of a bitmap?
 Coordinates of a bitmap are available through found ``Item`` instances. Example:
 
 ```
-allItems = d.screenshot().findItemsByBitmap("ref-image.png")
-firstItem = allItems[0]
-print "(x1, y1, x2, y2) ==", firstItem.bbox()
-print "center (x, y) ==", firstItem.coords()
+>>> allItems = d.screenshot().findItemsByBitmap("ref-image.png")
+>>> firstItem = allItems[0]
+>>> print "(x1, y1, x2, y2) ==", firstItem.bbox()
+>>> print "center (x, y) ==", firstItem.coords()
 ```
