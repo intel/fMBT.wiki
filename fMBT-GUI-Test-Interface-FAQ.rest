@@ -1,17 +1,21 @@
-Questions:
+Questions on matching bitmaps:
 
 * `Why locating a bitmap fails?`_
 
-* `How can I avoid repeating OIR parameters on every *Bitmap method call?`_
+* `How can I find suitable OIR parameters for matching a bitmap?`_
+
+* `How can I avoid repeating OIR parameters on every Bitmap method call?`_
 
 * `How can I get coordinates of a bitmap?`_
+
+* `What is the most efficient way to detect which screen the device under test is showing?`_
 
 Why locating a bitmap fails?
 ----------------------------
 
 Compared screenshot and reference bitmap do not match. For instance, transparency, scaling, antialiasing and slight palette changes are difficult or impossible to see with bare eye, but may cause recognition of the bitmap fail.
 
-*Bitmap (tapBitmap, ...) methods require 100 % exact match by default. This can be relaxed by adjusting OIR (optical image recognition) parameters. For instance,
+Bitmap methods (tapBitmap, ...) require 100 % exact match by default. This can be relaxed by adjusting OIR (optical image recognition) parameters. For instance,
 
 ```
 >>> d.tapBitmap("ref-image.png", colorMatch=0.8)
@@ -19,21 +23,24 @@ Compared screenshot and reference bitmap do not match. For instance, transparenc
 
 allows 20 % difference on each color channel value on pixel-to-pixel comparisons. Even a bigger threshold may be needed to cope with partial transparency.
 
+How can I find suitable OIR parameters for matching a bitmap?
+-------------------------------------------------------------
+
 fMBT's default OIR engine has a method that searches for OIR parameters that enable finding a reference bitmap on a screenshot. Example:
 
 ```
 >>> d.oirEngine().adjustParameters(d.screenshot(), "ref-bitmap.png")
 ```
 
-For more information, see
+You can give ``adjustParameters`` a range of colorMatch, bitmapPixelSize, screenshotPixelSize, and scale values from which it should find a working combination. For more information, see
 
 ```
 >>> help(d.oirEngine())
 >>> help(d.oirEngine().adjustParameters)
 ```
 
-How can I avoid repeating OIR parameters on every *Bitmap method call?
-----------------------------------------------------------------------
+How can I avoid repeating OIR parameters on every Bitmap method call?
+---------------------------------------------------------------------
 
 OIR parameters can be provided in ``.fmbtoirrc`` files. Parameters given in the file apply to all reference bitmaps in the same directory. An example of a pretty liberal ``.fmbtoirrc``:
 
@@ -43,7 +50,7 @@ bitmapPixelSize = 2
 screenshotPixelSize = 2
 ```
 
-Parameters given in *Bitmap method calls in test scripts will override parameters read from the ``.fmbtoirrc`` file.
+OIR parameters given in Bitmap method calls in test scripts will override parameters read from the ``.fmbtoirrc`` file.
 
 
 How can I get coordinates of a bitmap?
@@ -56,4 +63,18 @@ Coordinates of a bitmap are available through found ``Item`` instances. Example:
 >>> firstItem = allItems[0]
 >>> print "(x1, y1, x2, y2) ==", firstItem.bbox()
 >>> print "center (x, y) ==", firstItem.coords()
+```
+
+What is the most efficient way to detect which screen the device under test is showing?
+---------------------------------------------------------------------------------------
+
+``waitAnyBitmap(list-of-reference-bitmaps[, waitTime=n][, pollDelay=n])`` waits until any of the reference bitmaps appears on the display, or waitTime expires. It returns a list of bitmaps that contains all reference bitmaps that are visible in the latest screenshot.
+
+Example:
+
+```
+d.tapBitmap("window-close.png")
+whatISee = d.waitAnyBitmap(["desktop.png", "browser.png", "camera.png"], waitTime=1.0)
+if "desktop.png" in whatISee:
+    ...
 ```
