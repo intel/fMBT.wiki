@@ -1,14 +1,25 @@
 Questions on matching bitmaps:
 
+* `How can I save reference bitmaps from screenshots?`_
+
 * `Why locating a bitmap fails?`_
 
 * `How can I find suitable OIR parameters for matching a bitmap?`_
 
 * `How can I avoid repeating OIR parameters on every Bitmap method call?`_
 
+* `How to deal with impossible-to-detect regions?`_
+
 * `How can I get coordinates of a bitmap?`_
 
 * `What is the most efficient way to detect which screen the device under test is showing?`_
+
+
+How can I save reference bitmaps from screenshots?
+--------------------------------------------------
+
+``fmbt-scripter`` helps with that. Move the text cursor is on a bitmap filename, such as ``"window-close.png"`` on the editor, click the ``Select`` button, and select an area from the screenshot on the left.
+
 
 Why locating a bitmap fails?
 ----------------------------
@@ -52,6 +63,12 @@ screenshotPixelSize = 2
 
 OIR parameters given in Bitmap method calls in test scripts will override parameters read from the ``.fmbtoirrc`` file.
 
+How to deal with impossible-to-detect regions?
+----------------------------------------------
+
+Some graphics are hard or impossible to detect because of transparency, for instance. You can still avoid hard coding coordinates to test script, if you use OIR "forced matching results". In that case coordinates are stored to ``bitmap.png.fmbtoir.loc``.
+
+You can create these files with ``fmbt-scripter`` by clicking the Select button twice and then selecting the region.
 
 How can I get coordinates of a bitmap?
 --------------------------------------
@@ -73,8 +90,8 @@ What is the most efficient way to detect which screen the device under test is s
 Example:
 
 ```
-d.tapBitmap("window-close.png")
-whatISee = d.waitAnyBitmap(["desktop.png", "browser.png", "camera.png"], waitTime=1.0)
-if "desktop.png" in whatISee:
-    ...
+>>> d.tapBitmap("window-close.png")
+>>> whatISee = d.waitAnyBitmap(["desktop.png", "browser.png", "camera.png"], waitTime=1.0)
+>>> if "desktop.png" in whatISee:
+...
 ```
