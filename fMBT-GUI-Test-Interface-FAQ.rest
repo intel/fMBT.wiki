@@ -61,7 +61,7 @@ class AbcConnection(fmbtgti.GUITestConnection):
         # TODO: fetch the screenshot and save it to filename
 ```
 
-After this you can use visual log, OIR, OCR in your test scripts. Example ``myabctest.py``:
+After this you can use visual log, OIR and OCR in your test scripts. Example ``myabctest.py``:
 
 ```
 import fmbtabc
