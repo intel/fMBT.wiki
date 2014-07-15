@@ -2,6 +2,8 @@ Questions on support for different platforms:
 
 * `Can I use fMBT for iPhone / iPad / iOS GUI testing?`_
 
+* `What it takes to implement GUI testing support for a new platform?`_
+
 
 Questions on matching bitmaps:
 
@@ -26,6 +28,54 @@ Can I use fMBT for iPhone / iPad / iOS GUI testing?
 fMBT does not support directly connecting to iOS at the moment. However, it is possible to install a VNC server on iOS, after which fMBT's VNC can be used for GUI testing. See
 
 https://github.com/01org/fMBT/wiki/GUI-testing#fmbtvnc
+
+
+What it takes to implement GUI testing support for a new platform?
+------------------------------------------------------------------
+
+Implementing GUI testing support for new platform requires implementing the ``GUITestConnection`` class for the platform. This class offers primitives for synthesizing user input (for instance, ``sendTap``, ``sendTouchDown``, ``sendTouchUp``, ``sendTouchMove``), and fetching screenshots (``recvScreenshot``) from the platform.
+
+Example of implementing basic support for new platform *ABC* ``fmbtabc.py``:
+
+```
+import fmbtgti
+
+class Device(fmbtgti.GUITestInterface):
+    def __init__(self, connectionParameter, **kwargs):
+        fmbtgti.GUITestInterface.__init__(self, **kwargs)
+        self.setConnection(AbcConnection(connectionParameter))
+
+class AbcConnection(fmbtgti.GUITestConnection):
+    def __init__(self, connectionParameter):
+        fmbtgti.GUITestConnection.__init__(self)
+        # TODO: connect to the device here
+    def sendTap(self, x, y):
+        # TODO: synthesize tap event to screenshot coordinates (x, y)
+    def sendTouchDown(self, x, y):
+        # TODO: synthesize touch down at screenshot coordinates (x, y)
+    def sendTouchMove(self, x, y):
+        # TODO: synthesize touch move to screenshot coordinates (x, y)
+    def sendTouchUp(self, x, y):
+        # TODO: synthesize touch up at screenshot coordinates (x, y)
+    def recvScreenshot(self, filename):
+        # TODO: fetch the screenshot and save it to filename
+```
+
+After this you can use visual log, OIR, OCR in your test scripts. Example ``myabctest.py``:
+
+```
+import fmbtabc
+d = fmbtabc.Device("my-abc-connection-param")
+d.enableVisualLog("abc-device-log.html")
+d.refreshScreenshot()
+d.swipeBitmap("lock.png", "north")
+d.waitBitmap("browser-icon.png")
+d.tapBitmap("browser-icon.png")
+d.waitOcrText("New window")
+d.tapOcrText("New window")
+...
+```
+
 
 How can I save reference bitmaps from screenshots?
 --------------------------------------------------
