@@ -1,3 +1,8 @@
+Questions on support for different platforms:
+
+* `Can I use fMBT for iPhone / iPad / iOS GUI testing?`_
+
+
 Questions on matching bitmaps:
 
 * `How can I save reference bitmaps from screenshots?`_
@@ -14,6 +19,13 @@ Questions on matching bitmaps:
 
 * `What is the most efficient way to detect which screen the device under test is showing?`_
 
+
+Can I use fMBT for iPhone / iPad / iOS GUI testing?
+---------------------------------------------------
+
+fMBT does not support directly connecting to iOS at the moment. However, it is possible to install a VNC server on iOS, after which fMBT's VNC can be used for GUI testing. See
+
+https://github.com/01org/fMBT/wiki/GUI-testing#fmbtvnc
 
 How can I save reference bitmaps from screenshots?
 --------------------------------------------------
