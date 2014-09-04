@@ -23,7 +23,7 @@ Questions on matching bitmaps:
 
 Questions on synthesizing input events:
 
-* `What is fmbtwindows error on InjectTouchInput`_
+* `What is fmbtwindows error on InjectTouchInput?`_
 
 * `How can I synthesize mouse input instead of touch input?`_
 
