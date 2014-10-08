@@ -144,9 +144,9 @@ Alternative bitmaps for IMAGE.png are named IMAGE.png.alt*.png and located in th
 >>> d.tapBitmap("browser-icon.png", colorMatch=0.8)
 ```
 
-will try to find `browser-icon.png` from the most recent screenshot. If not found and given that two alternative bitmap files (`browser-icon.png.alt-selected.png` and `browser-icon.png.alt-running.png`, for instance) are located in the same directory, fMBT will check if either of those could be found on the screenshot. If any of the alternatives is found, tapBitmap("browser-icon.png") will tap that location and return True.
+will try to find ``browser-icon.png`` from the most recent screenshot. If not found and given that two alternative bitmap files (``browser-icon.png.alt-selected.png`` and ``browser-icon.png.alt-running.png``, for instance) are located in the same directory, fMBT will check if either of those could be found on the screenshot. If any of the alternatives is found, ``tapBitmap("browser-icon.png")`` will tap that location and return True.
 
-Inspecting the visual log or the item returned by findItemsByBitmap("browser-icon.png") enables finding out the alternative bitmap that was actually detected.
+You can find out the alternative bitmap that was actually detected by inspecting the visual log or the item returned by ``findItemsByBitmap("browser-icon.png")``.
 
 How to deal with impossible-to-detect regions?
 ----------------------------------------------
