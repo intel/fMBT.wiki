@@ -148,6 +148,8 @@ will try to find ``browser-icon.png`` from the most recent screenshot. If not fo
 
 You can find out the alternative bitmap that was actually detected by inspecting the visual log or the item returned by ``findItemsByBitmap("browser-icon.png")``.
 
+Alternative bitmaps are supported by all ``*Bitmap`` methods.
+
 How to deal with impossible-to-detect regions?
 ----------------------------------------------
 
