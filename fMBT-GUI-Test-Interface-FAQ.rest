@@ -1,6 +1,6 @@
 Questions on support for different platforms:
 
-* `Can I use fMBT for iPhone / iPad / iOS GUI testing?`_
+* `Can I use fMBT for iPhone, iPad or iOS GUI testing?`_
 
 * `What it takes to implement GUI testing support for a new platform?`_
 
@@ -15,7 +15,7 @@ Questions on matching bitmaps:
 
 * `How can I avoid repeating OIR parameters on every Bitmap method call?`_
 
-* `How to cope with different appearances of the same icons / controls / graphics?`_
+* `How to cope with different appearances of the same icons, controls or graphics?`_
 
 * `How to deal with impossible-to-detect regions?`_
 
@@ -30,7 +30,7 @@ Questions on synthesizing input events:
 * `How can I synthesize mouse input instead of touch input?`_
 
 
-Can I use fMBT for iPhone / iPad / iOS GUI testing?
+Can I use fMBT for iPhone, iPad or iOS GUI testing?
 ---------------------------------------------------
 
 fMBT does not support directly connecting to iOS at the moment. However, it is possible to install a VNC server on iOS, after which fMBT's VNC can be used for GUI testing. See
@@ -133,7 +133,7 @@ screenshotPixelSize = 2
 
 OIR parameters given in Bitmap method calls in test scripts will override parameters read from the ``.fmbtoirrc`` file.
 
-How to cope with different appearances of the same icons / controls / graphics?
+How to cope with different appearances of the same icons, controls or graphics?
 -------------------------------------------------------------------------------
 
 The same icons, controls and images may have different appearance due to different theming, localization, software version, orientation and mode (like disabled/enabled/selected), for instance. When the differences are not relevant for test logic, they can be handled without any changes on test scripts by using alternative bitmaps (available since fMBT v0.16.1).
