@@ -15,6 +15,8 @@ Questions on matching bitmaps:
 
 * `How can I avoid repeating OIR parameters on every Bitmap method call?`_
 
+* `How to cope with different appearances of the same icons / controls / graphics?`_
+
 * `How to deal with impossible-to-detect regions?`_
 
 * `How can I get coordinates of a bitmap?`_
@@ -130,6 +132,21 @@ screenshotPixelSize = 2
 ```
 
 OIR parameters given in Bitmap method calls in test scripts will override parameters read from the ``.fmbtoirrc`` file.
+
+How to cope with different appearances of the same icons / controls / graphics?
+-------------------------------------------------------------------------------
+
+The same icons, controls and images may have different appearance due to different theming, localization, software version, orientation and mode (like disabled/enabled/selected), for instance. When the differences are not relevant for test logic, they can be handled without any changes on test scripts by using alternative bitmaps (available since fMBT v0.16.1).
+
+Alternative bitmaps for IMAGE.png are named IMAGE.png.alt*.png and located in the same directory as the original IMAGE.png. Example: running
+
+```
+>>> d.tapBitmap("browser-icon.png", colorMatch=0.8)
+```
+
+will try to find `browser-icon.png` from the most recent screenshot. If not found and given that two alternative bitmap files (`browser-icon.png.alt-selected.png` and `browser-icon.png.alt-running.png`, for instance) are located in the same directory, fMBT will check if either of those could be found on the screenshot. If any of the alternatives is found, tapBitmap("browser-icon.png") will tap that location and return True.
+
+Inspecting the visual log or the item returned by findItemsByBitmap("browser-icon.png") enables finding out the alternative bitmap that was actually detected.
 
 How to deal with impossible-to-detect regions?
 ----------------------------------------------
