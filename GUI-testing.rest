@@ -254,6 +254,10 @@ Chromium OS in Qemu example:
 fmbttizen
 ---------
 
+Prerequisites for Tizen device:
+
+* ``python``. (See `issue #18 <https://github.com/01org/fMBT/issues/18>`_ for installing Python on Tizen mobile. Python is already installed on Tizen IVI systems.)
+
 Prerequisites:
 
 * ``sdb`` from Tizen SDK for testing a Tizen mobile device
