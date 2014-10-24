@@ -260,7 +260,7 @@ Prerequisites for Tizen device:
 
 Prerequisites:
 
-* ``sdb`` from Tizen SDK for testing a Tizen mobile device
+* ``sdb`` from Tizen SDK for testing a Tizen mobile device. (You may need to execute ``sdb root on`` on the host, see `issue #27 <https://github.com/01org/fMBT/issues/27>`_.)
 
 * ``ssh`` for testing Tizen IVI
 
