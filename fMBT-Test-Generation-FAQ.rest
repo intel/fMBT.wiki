@@ -1,0 +1,14 @@
+Questions on debugging:
+
+* `How can I debug AAL/Python adapter code?`_
+
+
+How can I debug AAL/Python adapter code?
+----------------------------------------
+
+You can access variables and execute the code line-by-line with
+`pdb <https://docs.python.org/2/library/pdb.html>`_ as follows:
+
+1. Add ``fmbt.debug()`` function call right before the line where you want to stop (like a breakpoint).
+
+2. Run ``fmbt-debug`` in another terminal window. It will give the ``(Pdb)`` prompt when ``fmbt.debug()`` gets called.
