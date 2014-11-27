@@ -4,6 +4,10 @@ Debugging:
 
 * `How can I execute AAL/Python inputs one-by-one?`_
 
+Repeating test runs:
+
+* `How can I execute test steps from a test log?`_
+
 
 How can I debug AAL/Python code?
 --------------------------------
@@ -37,3 +41,26 @@ sNUM     - execute action NUM in the list printed by "s"
 i:NAME   - execute input NAME
 oea/oem  - get/set execution of adapter and body blocks when executing actions
 ```
+
+How can I execute test steps from a test log?
+---------------------------------------------
+
+* Method 1: Force execution of the same steps in the exactly same order.
+
+  First, extract generated test steps from old test log (``old.log``). Give them as an input to interactive fMBT that uses the same test configuration (model and adapter) as the old test (``old.conf``).
+
+  ```
+  fmbt-log -f '$as' old.log | fmbt -i -l new.log old.conf
+  ```
+
+  This method will work if the system under test works in the same way in all test runs. But if the system is non-deterministic, then Method 2 attempts to repeat the same steps more gently.
+
+* Method 2: Generate new test that includes the same steps in the same order.
+
+  First, extract test steps from old test log (``old.log``). Create a ``usecase`` coverage expression of the form ``"i:step a" then "i:step b" then ... then "i:step z"`` from the steps. Generate new test with the ``lookahead`` algorithm.
+
+  ```
+  fmbt -o "coverage=usecase($(fmbt-log -f '"$as"' -S " then " old.log))" -o "heuristic=lookahead(3)" -l new.log old.conf
+  ```
+
+  If the system under test behaves differently (but acceptably), the ``lookahead`` algorithm will try to find the quickest way to get back on the route given in ``usecase``.
