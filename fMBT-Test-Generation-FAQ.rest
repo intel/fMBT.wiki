@@ -4,6 +4,8 @@ Debugging:
 
 * `How can I execute AAL/Python inputs one-by-one?`_
 
+* `How can I handle exceptions from AAL/Python adapter blocks?`_
+
 Repeating test runs:
 
 * `How can I execute test steps from a test log?`_
@@ -27,6 +29,23 @@ n      - next line
 s      - step in
 p EXPR - print the value of expression
 ```
+
+How can I handle exceptions from AAL/Python adapter blocks?
+-----------------------------------------------------------
+
+Define function ``adapter_exception_handler(name, exc)`` in the global scope. Example:
+
+```
+language "python" {
+    def adapter_exception_handler(name, exc):
+        import traceback
+        file("/tmp/adapter_exceptions.txt", "a").write(
+            "exception %s from the adapter of %s\n%s\n" %
+            (exc, name, traceback.format_exc()))
+}
+```
+
+See `AAL/Python reference <https://github.com/01org/fMBT/blob/master/doc/aal_python.txt>`_ for more information.
 
 How can I execute AAL/Python inputs one-by-one?
 -----------------------------------------------
