@@ -82,7 +82,7 @@ How can I execute test steps from a test log?
   First, extract test steps from old test log (``old.log``). Create a ``usecase`` coverage expression of the form ``"i:step a" then "i:step b" then ... then "i:step z"`` from the steps. Generate new test with the ``lookahead`` algorithm.
 
   ```
-  fmbt -o "coverage=usecase($(fmbt-log -f '"$as"' -S " then " old.log))" -o "heuristic=lookahead(3)" -l new.log old.conf
+  fmbt -o "coverage=usecase($(fmbt-log -f '"$as"' -S ' then ' old.log))" -o "heuristic=lookahead(3)" -l new.log old.conf
   ```
 
   If the system under test behaves differently (but acceptably), the ``lookahead`` algorithm will try to find the quickest way to get back on the route given in ``usecase``.
