@@ -198,4 +198,8 @@ For workaround, see `How can I synthesize mouse input instead of touch input?`_
 How can I synthesize mouse input instead of touch input?
 --------------------------------------------------------
 
-All `tap` methods accept optional `button=X` parameter. Without the parameter, fmbtwindows synthesizes a touch event, with the parameter it synthesizes a mouse click with given mouse button number.
+All `tap` methods accept optional `button=X` parameter. fmbtwindows synthesizes a touch event without that parameter, but a mouse click with given mouse button (>= 1) with the parameter. You can set the default value for the optional parameter with ``setTapDefaults(param=value)``. For instance, tap with the left mouse button:
+
+```
+d.setTapDefaults(button=1)
+```
