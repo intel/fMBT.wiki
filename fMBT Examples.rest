@@ -10,7 +10,7 @@ GUI tests
 Console tests
 -------------
 
-* `MPlayer <https://github.com/amazpyel/fmbt-tizentest>`_
+* `MPlayer <https://github.com/askervin/fmbt-mplayertest>`_
 
 API tests
 ---------
