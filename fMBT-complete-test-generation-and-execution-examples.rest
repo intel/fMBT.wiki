@@ -1,0 +1,18 @@
+GUI tests
+---------
+
+* `Android Phone <https://github.com/askervin/fmbt-androidtest>`_
+
+* `Tizen File manager sample app <https://github.com/amazpyel/fmbt-tizentest>`_
+
+Console tests
+-------------
+
+* `MPlayer <https://github.com/amazpyel/fmbt-tizentest>`_
+
+API tests
+---------
+
+* `Filesystem test, Python API <https://github.com/01org/fMBT/tree/master/examples/filesystemtest>`_ (see `AAL/Python <https://github.com/01org/fMBT/blob/master/examples/filesystemtest/filesystemtest.aal>`_).
+
+* `Filesystem test, C API <https://github.com/01org/fMBT/tree/master/examples/filesystemtest>`_ (see `AAL/C++ <https://github.com/01org/fMBT/blob/master/examples/filesystemtest/filesystemtest.cc.aal>`_).
