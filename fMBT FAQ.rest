@@ -1,6 +1,10 @@
 Questions on test generation and execution
 ==========================================
 
+Test generation:
+
+* `How can I generate a simple test case?`_
+
 Debugging:
 
 * `How can I debug AAL/Python code?`_
@@ -12,6 +16,22 @@ Debugging:
 Repeating test runs:
 
 * `How can I execute test steps from a test log?`_
+
+
+How can I generate a simple test case?
+--------------------------------------
+
+You can define specific test steps to be tested with the ``usecase`` coverage. For example, generate and execute a test case that will first test stopping alarm then playing music.
+
+```
+$ fmbt -o 'heuristic = lookahead(5)' \
+       -o 'coverage = usecase("i:stop alarm" then "i:play music")' \
+       test.conf
+```
+
+The test generator will search for a minimal test case that includes these two steps. You do not need to list steps that are prerequisites for your steps, the test generator will figure that out.
+
+See usecase coverage in `test configuration documentation <https://github.com/01org/fMBT/blob/master/doc/configuration.txt>`_ for more information and examples.
 
 
 How can I debug AAL/Python code?
