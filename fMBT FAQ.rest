@@ -7,9 +7,9 @@ Test generation:
 
 Debugging:
 
-* `How can I debug AAL/Python code?`_
+* `How can I debug AAL Python code?`_
 
-* `How can I execute AAL/Python inputs one-by-one?`_
+* `How can I execute AAL Python inputs one-by-one?`_
 
 * `How can I handle exceptions from AAL Python adapter blocks?`_
 
@@ -34,7 +34,7 @@ The test generator will search for a minimal test case that includes these two s
 See usecase coverage in `test configuration documentation <https://github.com/01org/fMBT/blob/master/doc/configuration.txt>`_ for more information and examples.
 
 
-How can I debug AAL/Python code?
+How can I debug AAL Python code?
 --------------------------------
 
 You can access variables and execute the code line-by-line with
@@ -70,7 +70,7 @@ language "python" {
 
 The return value of the handler defines how the test generator should update AAL variables or if the test should fail immediately. See `AAL/Python reference <https://github.com/01org/fMBT/blob/master/doc/aal_python.txt>`_ for more information.
 
-How can I execute AAL/Python inputs one-by-one?
+How can I execute AAL Python inputs one-by-one?
 -----------------------------------------------
 
 Launch fMBT in the interactive mode (``-i``). For instance, ``fmbt -i test.conf``.
