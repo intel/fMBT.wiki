@@ -11,7 +11,7 @@ Debugging:
 
 * `How can I execute AAL/Python inputs one-by-one?`_
 
-* `How can I handle exceptions from AAL/Python adapter blocks?`_
+* `How can I handle exceptions from AAL Python adapter blocks?`_
 
 Repeating test runs:
 
@@ -53,10 +53,10 @@ s      - step in
 p EXPR - print the value of expression
 ```
 
-How can I handle exceptions from AAL/Python adapter blocks?
+How can I handle exceptions from AAL Python adapter blocks?
 -----------------------------------------------------------
 
-Define function ``adapter_exception_handler(name, exc)`` in the global scope. Example:
+Define function ``adapter_exception_handler(name, exc)`` in the global scope. If an exception is raised from the adapter block of an action, this function will be called with the action name and the exception object as parameters. Example:
 
 ```
 language "python" {
@@ -68,7 +68,7 @@ language "python" {
 }
 ```
 
-See `AAL/Python reference <https://github.com/01org/fMBT/blob/master/doc/aal_python.txt>`_ for more information.
+The return value of the handler defines how the test generator should update AAL variables or if the test should fail immediately. See `AAL/Python reference <https://github.com/01org/fMBT/blob/master/doc/aal_python.txt>`_ for more information.
 
 How can I execute AAL/Python inputs one-by-one?
 -----------------------------------------------
