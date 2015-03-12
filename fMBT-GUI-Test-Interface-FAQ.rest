@@ -29,6 +29,10 @@ Questions on synthesizing input events:
 
 * `How can I synthesize mouse input instead of touch input?`_
 
+Questions on fmbtandroid:
+
+* `How to handle orientation (portrait and landscape) in test code?`_
+
 
 Can I use fMBT for iPhone, iPad or iOS GUI testing?
 ---------------------------------------------------
@@ -202,4 +206,33 @@ All `tap` methods accept optional `button=X` parameter. fmbtwindows synthesizes 
 
 ```
 d.setTapDefaults(button=1)
+```
+
+
+How to handle orientation (portrait and landscape) in test code?
+----------------------------------------------------------------
+
+This is specific to ``fmbtandroid``. If you want that ``d.refreshScreenshot()`` automatically rotates screenshots when the display is rotated, use:
+
+```
+d.setAutoRotateScreenshot(True)
+```
+
+If you want to control display orientation from test code, use:
+
+```
+d.setAccelerometerRotation(False)
+d.setUserRotation(fmbtandroid.ROTATION_90)
+```
+
+fmbtandroid defines ``ROTATION_0``, ``ROTATION_90``, ``ROTATION_180`` and ``ROTATION_270``. When you want to switch back to accelerometer-based rotation, use:
+
+```
+d.setAccelerometerRotation(True)
+```
+
+If ``fmbtandroid.Device`` is connected to an emulator instead of physical device, you can fake accelerometer data with:
+
+```
+d.setAccelerometer((a, b, c))
 ```
