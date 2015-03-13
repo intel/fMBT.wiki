@@ -232,16 +232,27 @@ Prerequisites:
 
 * Enable ssh login to the Chromium OS device without password.
 
-  Example with Qemu:
+* Python on the device.
 
-  - Launch Qemu with port forwarding, for instance
+Steps for Qemu:
+
+* Launch Qemu with port forwarding, for instance
   ``... -net nic,model=virtio -net user,hostfwd=tcp::9222-:22``.
 
-  - Press ``Ctrl-Alt-T`` in the browser. When in ``crosh>``
-    prompt, enter ``shell``.
+* Press ``Ctrl-Alt-T`` in the browser. When in ``crosh>``
+  prompt, enter ``shell``.
 
-  - Copy your ssh public key: ``scp you@10.0.2.2 'cat .ssh/id_rsa.pub' >
-    ~/.ssh/authorized_keys``.
+* Copy your ssh public key: ``scp you@10.0.2.2 'cat .ssh/id_rsa.pub' >
+  ~/.ssh/authorized_keys``.
+
+Steps for Chromebooks:
+
+* Switch to developer mode and start ssh server on the device. For instance:
+  http://www.dereckson.be/blog/2015/01/15/chromebook-run-a-ssh-server-on-chrome-os/
+
+* Use ``dev_install`` to install Python on Chromebook.
+
+* See steps above to enable passwordless ssh login.
 
 Chromium OS in Qemu example:
 
@@ -250,6 +261,8 @@ Chromium OS in Qemu example:
  import fmbtchromiumos
  d = fmbtchromiumos.Device("ssh -p 9222 chronos@localhost")
  print d.shellSOE("echo Welcome, $(whoami); pwd")[1]
+
+
 
 fmbttizen
 ---------
