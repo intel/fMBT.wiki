@@ -225,6 +225,8 @@ Example:
  d = fmbtandroid.Device()
  d.swipe((0.5, 0.85), "east") # open lock screen
 
+Connect using ``fmbtandroid.Device(uiautomatorDump=True)`` in order to use refreshView() with an unrooted device.
+
 fmbtchromiumos
 --------------
 
