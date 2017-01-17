@@ -5,6 +5,8 @@ Test generation:
 
 * `How can I generate a simple test case?`_
 
+* `How can I speed up test generation?`_
+
 Debugging:
 
 * `How can I debug AAL Python code?`_
@@ -33,6 +35,14 @@ The test generator will search for a minimal test case that includes these two s
 
 See usecase coverage in `test configuration documentation <https://github.com/01org/fMBT/blob/master/doc/configuration.txt>`_ for more information and examples.
 
+How can I speed up test generation?
+-----------------------------------
+
+* Use smaller lookahead depth. If any action in the model can be executed by taking at most n steps from any state, you can get optimal test by using n as a lookahead depth. Using depth greater than n only makes test generation slower.
+
+* Instead of lookahead(d) use lookahead(1:d). This means that the lookahead heuristic goes through all sequences of length 1, then 2, ..., and finally d. But it immediately stops when it finds sequences of length x (1 <= x <= d) that increase coverage. This is likely to be a lot faster than constructing always all sequences of length d and choosing the best, but resulting test may not be as well optimized.
+
+* Instead of lookahead(d) use lookahead(db). (Add letter "b" for "burst" right after the depth.) This makes lookahead stick with the planned sequence until it is completely consumed, and only after that plan next d steps. Again, faster test generation but possibly less optimal test.
 
 How can I debug AAL Python code?
 --------------------------------
