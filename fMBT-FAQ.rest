@@ -7,7 +7,7 @@ Test generation:
 
 * `How can I speed up test generation?`_
 
-Debugging:
+Debugging and logging:
 
 * `How can I debug AAL Python code?`_
 
