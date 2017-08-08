@@ -15,6 +15,8 @@ Debugging:
 
 * `How can I handle exceptions from AAL Python adapter blocks?`_
 
+* `How can I log method and function calls, return values and exceptions?`_
+
 Repeating test runs:
 
 * `How can I execute test steps from a test log?`_
@@ -79,6 +81,31 @@ language "python" {
 ```
 
 The return value of the handler defines how the test generator should update AAL variables or if the test should fail immediately. See `AAL/Python reference <https://github.com/01org/fMBT/blob/master/doc/aal_python.txt>`_ for more information.
+
+How can I log method and function calls, return values and exceptions?
+----------------------------------------------------------------------
+
+The ``fmbtlogger`` Python module helps logging modules, classes and objects. ``fmbtlogger.text(obj, log_target)`` returns a wrapped ``obj``. All calls through the wrapped ``obj`` are logged in text format to ``log_target``. The log_target is a file or a function that takes a message (string) to be logged as a parameter.
+
+Example: log function calls from ``subprocess`` and ``os`` modules to a file.
+```
+import os
+import subprocess
+import fmbtlogger
+
+# wrap subprocess and os modules to log to my_log_file
+my_log_file = open("/tmp/my_log_file.txt", "w")
+subprocess = fmbtlogger.text(subprocess, my_log_file)
+os = fmbtlogger.text(os, my_log_file)
+
+# use them
+subprocess.check_output("pwd", shell=True)
+os.mkdir("/proc/definitely/an/error")
+```
+
+This works for user-defined objects as well. Example: ``my_wrapped_instance = fmbtlogger.text(MyClass(), sys.stderr)``.
+
+See ``help(fmbtlogger.text)`` for more options.
 
 How can I execute AAL Python inputs one-by-one?
 -----------------------------------------------
