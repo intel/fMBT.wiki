@@ -33,6 +33,10 @@ Questions on fmbtandroid:
 
 * `How to handle orientation (portrait and landscape) in test code?`_
 
+Questions on fmbtwindows:
+
+* `refreshView() fails, saying Add-Type : Cannot add type. There were compilation errors.`_
+
 
 Can I use fMBT for iPhone, iPad or iOS GUI testing?
 ---------------------------------------------------
@@ -236,3 +240,8 @@ If ``fmbtandroid.Device`` is connected to an emulator instead of physical device
 ```
 d.setAccelerometer((a, b, c))
 ```
+
+refreshView() fails, saying Add-Type : Cannot add type. There were compilation errors.
+--------------------------------------------------------------------------------------
+
+Windows Powershell is too old. Update newer than 2.0.
