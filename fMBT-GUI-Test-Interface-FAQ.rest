@@ -33,6 +33,8 @@ Questions on fmbtandroid:
 
 * `How to handle orientation (portrait and landscape) in test code?`_
 
+* `How to get UI elements from Android?`_
+
 Questions on fmbtwindows:
 
 * `refreshView() fails, saying Add-Type : Cannot add type. There were compilation errors.`_
@@ -239,6 +241,17 @@ If ``fmbtandroid.Device`` is connected to an emulator instead of physical device
 
 ```
 d.setAccelerometer((a, b, c))
+```
+
+How to get UI elements from Android?
+------------------------------------
+
+``fmbtandroid`` implements two ways to get UI elements with ``Device.refreshView()``: without and with UI Automator. The default is without, but new Android versions work better with it. Use UI automator by default like this:
+
+```
+import fmbtandroid
+d = fmbtandroid.Device(uiautomatorDump=True)
+ui_elements = d.refreshView()
 ```
 
 refreshView() fails, saying Add-Type : Cannot add type. There were compilation errors.
