@@ -98,7 +98,7 @@ BP=my-breakpoint-name sh -c $(BP_CALLHOME)
 
 Just like with the shell script above, first start listening to a connection from the Makefile (`$ nc -k -l -p 33720`) and then let the make run.
 
-#### Update 2019-10-31:
+**Update 2019-10-31:**
 Examples works with netcat (nc) flavors: OpenBSD, Ncat, Busybox.
 However, the "classic" version of nc (netcat-traditional package in Debian/Ubuntu) does not have an option for "keep listening" (-k) after disconnection. In case of using that, instead of nc -k -l -p 33720 use
 ``` 
@@ -106,8 +106,7 @@ socat STDIN TCP-LISTEN:33720,reuseaddr,fork
 ```
 Thanks to Jarkko Sakkinen for mentioning potential issues with netcat flavors and preferring socat!
 
-#### Update 2020-08-19:
-Makefile example added.
+**Update 2020-08-19:** Makefile example added.
 
 # Automated debugging of crashes, Valgrind and AddressSanitizer outputs
 
