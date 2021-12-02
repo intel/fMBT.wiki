@@ -1,4 +1,5 @@
 # Debugging remote scripts
+(By Antti Kervinen on Oct 03 2019)
 
 In this blog post I'll show by example how you can do the following.
 
@@ -100,7 +101,7 @@ Just like with the shell script above, first start listening to a connection fro
 
 **Update 2019-10-31:**
 Examples works with netcat (nc) flavors: OpenBSD, Ncat, Busybox.
-However, the "classic" version of nc (netcat-traditional package in Debian/Ubuntu) does not have an option for "keep listening" (-k) after disconnection. In case of using that, instead of nc -k -l -p 33720 use
+However, the "classic" version of nc (netcat-traditional package in Debian/Ubuntu) does not have an option for "keep listening" (-k) after disconnection. In case of using that, instead of `nc -k -l -p 33720` use
 ``` 
 socat STDIN TCP-LISTEN:33720,reuseaddr,fork
 ```
@@ -109,5 +110,12 @@ Thanks to Jarkko Sakkinen for mentioning potential issues with netcat flavors an
 **Update 2020-08-19:** Makefile example added.
 
 # Automated debugging of crashes, Valgrind and AddressSanitizer outputs
+(By Antti Kervinen on Nov 09, 2018)
 
-# Testing and understanding concurrency
+If a program crashes, [Valgrind](http://www.valgrind.org/) reports an error, or [AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer) instrumentation has found an issue, it's time for debugging.
+
+Typically debugging starts by reading source code around reported lines, possibly adding breakpoints and rerunning the program to see variable values. This is time consuming task.
+
+[fMBT/autodebug](https://github.com/intel/fMBT/tree/master/autodebug) is a tool that makes the first step in debugging very simple: just give it the command that crashed or which Valgrind or AddressSanitizer complained about. In all these cases autodebug prints you similar report. Read the report, and you probably don't need to take further steps.
+
+See three different errors (invalid pointer, stack underflow and uninitialized value in a condition) being detected and debugged in this [example](https://github.com/intel/fMBT/tree/master/autodebug/examples/buggy). 
