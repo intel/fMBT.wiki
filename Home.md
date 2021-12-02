@@ -10,3 +10,5 @@ Contents
 [Examples](https://github.com/01org/fMBT/wiki/fMBT-Examples) - runnable test generation and execution examples.
 
 [Pythonshare](https://github.com/intel/fMBT/blob/devel/pythonshare/README.md) - powerful remote control for DUTs.
+
+[Blog posts](https://github.com/01org/fMBT/wiki/Blog-posts)
